@@ -3,3 +3,4 @@ Dockerfile
 compose.yaml
 .dockerignore
 README.md
+k8s
