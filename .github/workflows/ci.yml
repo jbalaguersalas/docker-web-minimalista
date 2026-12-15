@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check HTML
+        run: npx --yes htmlhint@1.1.4 "*.html"
+
+      - name: Build image
+        run: docker build -t web-minimalista .
+
+      - name: Run container and check it responds
+        run: |
+          docker run -d --name web -p 8080:80 web-minimalista
+          for i in $(seq 1 10); do
+            if curl -fsS http://localhost:8080/ > /dev/null; then
+              echo "Web responde"
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs web
+          exit 1
